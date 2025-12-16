@@ -42,3 +42,18 @@ export function ForceConstructor(...params) {
   params.forEach((param) => (this[`param${id++}`] = param));
   return this;
 }
+
+export function curry(func) {
+  if (!(func instanceof Function)) {
+    throw new Error("Передана НЕ функция!");
+  }
+  const params = [];
+  return function getParam(param) {
+    params.push(param);
+    if (params.length < func.length) {
+      return getParam;
+    } else {
+      return func(...params);
+    }
+  };
+}

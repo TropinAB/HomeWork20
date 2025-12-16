@@ -1,4 +1,4 @@
-import { greet, User, ForceConstructor } from "./homeWork20";
+import { greet, User, ForceConstructor, curry } from "./homeWork20";
 
 describe("Check greet function", () => {
   it("greet is function", () => expect(greet).toBeInstanceOf(Function));
@@ -89,5 +89,34 @@ describe("Check ForceConstructor function", () => {
        },
      }
     `);
+  });
+});
+
+describe("Check curry function", () => {
+  it("curry is function", () => expect(curry).toBeInstanceOf(Function));
+  it("curry has one parameter", () => expect(curry.length).toBe(1));
+  it("curry couse exception with not function paramener", () => {
+    expect(() => {
+      curry(1);
+    }).toThrow("Передана НЕ функция!");
+  });
+  it("curry call sum0", () => {
+    function sum0() {
+      return 0;
+    }
+    expect(curry(sum0)()).toBe(0);
+    expect(curry(sum0)(123)).toBe(0);
+  });
+  it("curry call sum2", () => {
+    function sum2(x, y) {
+      return x + y;
+    }
+    expect(curry(sum2)(11)(22)).toBe(33);
+  });
+  it("curry call sum4", () => {
+    function sum4(a, b, c, d) {
+      return a + b + c + d;
+    }
+    expect(curry(sum4)(11)(22)(33)(44)).toBe(110);
   });
 });
