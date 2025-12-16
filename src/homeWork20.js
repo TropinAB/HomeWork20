@@ -13,3 +13,24 @@ export function greet(greeting, punctuation) {
 greet.myBind = function (context, ...params) {
   return myBind(greet, context, ...params);
 };
+
+export function User() {
+  this.askName = function () {
+    this.name = prompt("Введите Ваше имя:");
+    return this;
+  };
+  this.askAge = function () {
+    this.age = +prompt("Введите Ваш возраст:");
+    return this;
+  };
+  this.showAgeInConsole = function () {
+    console.log(`Возраст: ${this.age}`);
+    return this;
+  };
+  this.showNameInAlert = function () {
+    alert(`Имя: ${this.name}`);
+    return this;
+  };
+
+  return this;
+}
