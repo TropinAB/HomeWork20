@@ -40,6 +40,5 @@ export function ForceConstructor(...params) {
     return new ForceConstructor(...params);
   let id = 1;
   params.forEach((param) => (this[`param${id++}`] = param));
-  console.log(this);
   return this;
 }
