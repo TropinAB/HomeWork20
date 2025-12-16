@@ -1,4 +1,4 @@
-import { greet, User } from "./homeWork20";
+import { greet, User, ForceConstructor } from "./homeWork20";
 
 describe("Check greet function", () => {
   it("greet is function", () => expect(greet).toBeInstanceOf(Function));
@@ -61,5 +61,33 @@ describe("Check User function", () => {
 
     expect(console.log).toHaveBeenCalledTimes(1);
     expect(console.log).toHaveBeenCalledWith(`Возраст: ${userAge}`);
+  });
+});
+
+describe("Check ForceConstructor function", () => {
+  it("ForceConstructor is function", () =>
+    expect(ForceConstructor).toBeInstanceOf(Function));
+  it("ForceConstructor() returns Object", () =>
+    expect(ForceConstructor()).toBeInstanceOf(Object));
+  it("ForceConstructor() returns {}", () =>
+    expect(ForceConstructor()).toEqual({}));
+  it("ForceConstructor('abc', 1, ['a', 'b', 'c'], {a: 5, b: 'text'}) returns object with properties", () => {
+    const testParams = ["abc", 1, ["a", "b", "c"], { a: 5, b: "text" }];
+    const result = ForceConstructor(...testParams);
+    expect(result).toMatchInlineSnapshot(`
+     ForceConstructor {
+       "param1": "abc",
+       "param2": 1,
+       "param3": [
+         "a",
+         "b",
+         "c",
+       ],
+       "param4": {
+         "a": 5,
+         "b": "text",
+       },
+     }
+    `);
   });
 });
