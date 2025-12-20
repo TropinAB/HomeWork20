@@ -1,4 +1,4 @@
-import { promisify } from "./homeWork22";
+import { promisify, Parallel } from "./homeWork22";
 
 describe("Check promisify function", () => {
   it("promisify is function", () => expect(promisify).toBeInstanceOf(Function));
@@ -38,5 +38,73 @@ describe("Check promisify function", () => {
 
     await expect(promisifiedTest(...params)).rejects.toBe(result);
     await expect(promisifiedTest(...params, ...params)).rejects.toBe(result);
+  });
+});
+
+describe("Check Parallel class", () => {
+  it("class Parallel has methods with one param: job and done", () => {
+    const runner = new Parallel();
+    expect(runner).toHaveProperty("job");
+    expect(runner.job).toBeInstanceOf(Function);
+    expect(runner.job).toHaveLength(1);
+    expect(runner).toHaveProperty("done");
+    expect(runner.done).toBeInstanceOf(Function);
+    expect(runner.done).toHaveLength(1);
+  });
+
+  jest.useFakeTimers();
+  it("check work process without jobs", () => {
+    const runner = new Parallel(2);
+    const processResults = jest.fn();
+
+    runner.done(processResults);
+
+    expect(processResults).not.toHaveBeenCalled();
+
+    jest.runAllTimers();
+
+    expect(processResults).toHaveBeenCalledTimes(1);
+    expect(processResults).toHaveBeenCalledWith([]);
+  });
+  it("check work process with jobs", async () => {
+    const runner = new Parallel(2);
+    const processResults = jest.fn();
+    const task1 = jest.fn();
+    const task2 = jest.fn();
+    const task3 = jest.fn();
+
+    runner
+      .job((done) =>
+        setTimeout(() => {
+          task1();
+          done("A");
+        }, 1000),
+      )
+      .job((done) =>
+        setTimeout(() => {
+          task2();
+          done("B");
+        }, 500),
+      )
+      .job((done) =>
+        setTimeout(() => {
+          task3();
+          done("C");
+        }, 300),
+      )
+      .done(processResults);
+
+    expect(task1).not.toHaveBeenCalled();
+    expect(task2).not.toHaveBeenCalled();
+    expect(task3).not.toHaveBeenCalled();
+    expect(processResults).not.toHaveBeenCalled();
+
+    jest.runAllTimers();
+
+    expect(task1).toHaveBeenCalledTimes(1);
+    expect(task2).toHaveBeenCalledTimes(1);
+    expect(task3).toHaveBeenCalledTimes(1);
+    expect(processResults).toHaveBeenCalledTimes(1);
+    expect(processResults).toHaveBeenCalledWith(["A", "B", "C"]);
   });
 });
