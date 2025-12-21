@@ -1,4 +1,10 @@
-import { promisify, Parallel, fetchRetry, debounce } from "./homeWork22";
+import {
+  promisify,
+  Parallel,
+  fetchRetry,
+  debounce,
+  serialProcess,
+} from "./homeWork22";
 
 describe("Check promisify function", () => {
   it("promisify is function", () => expect(promisify).toBeInstanceOf(Function));
@@ -256,5 +262,38 @@ describe("Check debounce function", () => {
     expect(console.log).toHaveBeenCalledWith("Hi,", user.name, "!");
 
     console.log.mockClear();
+  });
+});
+
+describe("Check serialProcess function", () => {
+  it("serialProcess is function", () =>
+    expect(serialProcess).toBeInstanceOf(Function));
+  it("serialProcess() returns Promise", () =>
+    expect(serialProcess()).toBeInstanceOf(Promise));
+
+  const processor = jest.fn((el, index, list, done) => {
+    console.log(`${el} start`);
+    setTimeout(
+      () => {
+        console.log(`${el} end`);
+        done(el * el);
+      },
+      (10 - el) * 10,
+    );
+  });
+
+  it("serialProcess call with empty array", async () => {
+    const testArray = [];
+    const result = [];
+    const promise = serialProcess(testArray, processor);
+    await expect(promise).resolves.toEqual(result);
+    expect(processor).not.toHaveBeenCalled();
+  });
+  it("serialProcess call with data", async () => {
+    const testArray = [1, 2, 3, 4, 5];
+    const result = [1, 4, 9, 16, 25];
+    const promise = serialProcess(testArray, processor);
+    await expect(promise).resolves.toEqual(result);
+    expect(processor).toHaveBeenCalledTimes(5);
   });
 });

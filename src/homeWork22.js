@@ -78,3 +78,30 @@ export function debounce(actor, delay) {
     timerID = setTimeout(() => actor.call(context, ...params), delay);
   };
 }
+
+export function serialProcess(dataArray = [], processor) {
+  return new Promise((resolve) => {
+    const resultArray = [];
+    let index = 0;
+
+    async function processNextItem() {
+      console.log("processNextItem", index);
+      if (index >= dataArray.length) {
+        resolve(resultArray); // все записи обработаны
+      } else {
+        const itemPromise = new Promise((resolveItem) => {
+          console.log("Start processor");
+          processor(dataArray[index], index, dataArray, resolveItem);
+        });
+        await itemPromise.then((result) => {
+          console.log("Processed item", index, result);
+          resultArray.push(result);
+          console.log("resultArray:", resultArray);
+          index++;
+          processNextItem();
+        });
+      }
+    }
+    processNextItem();
+  });
+}
