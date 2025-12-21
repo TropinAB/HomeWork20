@@ -85,18 +85,14 @@ export function serialProcess(dataArray = [], processor) {
     let index = 0;
 
     async function processNextItem() {
-      console.log("processNextItem", index);
       if (index >= dataArray.length) {
         resolve(resultArray); // все записи обработаны
       } else {
         const itemPromise = new Promise((resolveItem) => {
-          console.log("Start processor");
           processor(dataArray[index], index, dataArray, resolveItem);
         });
         await itemPromise.then((result) => {
-          console.log("Processed item", index, result);
           resultArray.push(result);
-          console.log("resultArray:", resultArray);
           index++;
           processNextItem();
         });
