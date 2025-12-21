@@ -72,8 +72,9 @@ export async function fetchRetry(url, retries = 1, delay = 1000) {
 
 export function debounce(actor, delay) {
   let timerID = 0;
-  return (...params) => {
+  return function (...params) {
+    const context = this;
     if (timerID) clearTimeout(timerID);
-    timerID = setTimeout(() => actor(...params), delay);
+    timerID = setTimeout(() => actor.call(context, ...params), delay);
   };
 }

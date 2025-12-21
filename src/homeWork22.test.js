@@ -241,4 +241,20 @@ describe("Check debounce function", () => {
     expect(actor).toHaveBeenCalledTimes(1);
     expect(actor).toHaveBeenCalledWith(message);
   });
+  it("debounce call in context", () => {
+    global.console.log = jest.fn();
+    const user = {
+      name: "Sam",
+      greet: debounce(function (suffix) {
+        console.log("Hi,", this.name, suffix);
+      }),
+    };
+
+    user.greet("!");
+    expect(console.log).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(500);
+    expect(console.log).toHaveBeenCalledWith("Hi,", user.name, "!");
+
+    console.log.mockClear();
+  });
 });
