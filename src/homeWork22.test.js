@@ -1,4 +1,4 @@
-import { promisify, Parallel } from "./homeWork22";
+import { promisify, Parallel, fetchRetry } from "./homeWork22";
 
 describe("Check promisify function", () => {
   it("promisify is function", () => expect(promisify).toBeInstanceOf(Function));
@@ -42,6 +42,14 @@ describe("Check promisify function", () => {
 });
 
 describe("Check Parallel class", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("class Parallel has methods with one param: job and done", () => {
     const runner = new Parallel();
     expect(runner).toHaveProperty("job");
@@ -52,7 +60,6 @@ describe("Check Parallel class", () => {
     expect(runner.done).toHaveLength(1);
   });
 
-  jest.useFakeTimers();
   it("check work process without jobs", () => {
     const runner = new Parallel(2);
     const processResults = jest.fn();
@@ -106,5 +113,90 @@ describe("Check Parallel class", () => {
     expect(task3).toHaveBeenCalledTimes(1);
     expect(processResults).toHaveBeenCalledTimes(1);
     expect(processResults).toHaveBeenCalledWith(["A", "B", "C"]);
+  });
+});
+
+global.fetch = jest.fn();
+
+describe("Check fetchRetry function", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const TEST_URL = "https://get.geojs.io";
+  const DELAY = 10;
+  const RETRIES = 5;
+  const ERROR_MESSAGE = "Network error";
+  const errorResponse = { ok: false };
+  const successResponse = {
+    ok: true,
+    json: () => Promise.resolve({ data: "success" }),
+  };
+
+  it("fetchRetry is function", () =>
+    expect(fetchRetry).toBeInstanceOf(Function));
+  it("should succeed on first attempt", async () => {
+    fetch.mockResolvedValue(successResponse);
+
+    const response = await fetchRetry(TEST_URL, RETRIES, DELAY);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(TEST_URL);
+    expect(response).toBe(successResponse);
+  });
+  it("should retry on non-ok response and succeed", async () => {
+    fetch
+      .mockResolvedValueOnce(errorResponse)
+      .mockResolvedValueOnce(successResponse);
+
+    const response = await fetchRetry(TEST_URL, RETRIES, DELAY);
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledWith(TEST_URL);
+    expect(response).toBe(successResponse);
+  });
+  it("should throw after max retries", async () => {
+    fetch.mockRejectedValue(new Error(ERROR_MESSAGE));
+
+    await expect(fetchRetry(TEST_URL, RETRIES, DELAY)).rejects.toThrow(
+      ERROR_MESSAGE,
+    );
+
+    expect(fetch).toHaveBeenCalledTimes(RETRIES);
+  });
+  test("should work with 0 retries", async () => {
+    fetch.mockRejectedValue(new Error(ERROR_MESSAGE));
+
+    await expect(fetchRetry(TEST_URL)).rejects.toThrow(ERROR_MESSAGE);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  test("should respect delay between retries", async () => {
+    jest.useFakeTimers();
+    fetch
+      .mockResolvedValueOnce(errorResponse)
+      .mockResolvedValueOnce(errorResponse)
+      .mockResolvedValueOnce(successResponse);
+
+    const responsePromise = fetchRetry(TEST_URL, RETRIES, 1000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    await Promise.resolve(); // Важно!
+    jest.advanceTimersByTime(1000);
+    await Promise.resolve(); // Важно!
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    await Promise.resolve(); // Важно!
+    jest.advanceTimersByTime(1000);
+    await Promise.resolve(); // Важно!
+
+    expect(fetch).toHaveBeenCalledTimes(3);
+
+    const response = await responsePromise;
+    expect(response).toBe(successResponse);
   });
 });

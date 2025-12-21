@@ -55,3 +55,17 @@ export class Parallel {
     }
   }
 }
+
+export async function fetchRetry(url, retries = 1, delay = 1000) {
+  let response = null;
+  while (retries-- > 0) {
+    try {
+      response = await fetch(url);
+      if (response.ok) break;
+    } catch (error) {
+      if (retries === 0) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  return response;
+}
