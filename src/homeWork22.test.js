@@ -1,4 +1,4 @@
-import { promisify, Parallel, fetchRetry } from "./homeWork22";
+import { promisify, Parallel, fetchRetry, debounce } from "./homeWork22";
 
 describe("Check promisify function", () => {
   it("promisify is function", () => expect(promisify).toBeInstanceOf(Function));
@@ -198,5 +198,47 @@ describe("Check fetchRetry function", () => {
 
     const response = await responsePromise;
     expect(response).toBe(successResponse);
+  });
+});
+
+describe("Check debounce function", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("debounce is function", () => expect(debounce).toBeInstanceOf(Function));
+  it("debounce() returns function", () =>
+    expect(debounce()).toBeInstanceOf(Function));
+  it("debounce one call", () => {
+    const actor = jest.fn();
+    const debouncedActor = debounce(actor, 500);
+
+    const message = "Test message";
+    debouncedActor(message);
+    jest.advanceTimersByTime(500);
+    expect(actor).toHaveBeenCalledTimes(1);
+    expect(actor).toHaveBeenCalledWith(message);
+  });
+  it("debounce many calls", () => {
+    const actor = jest.fn();
+    const debouncedActor = debounce(actor, 500);
+
+    let message;
+    for (let step = 1; step <= 5; step++) {
+      message = `Test #${++step}`;
+      debouncedActor(message);
+      jest.advanceTimersByTime(200);
+    }
+    expect(actor).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(200);
+    expect(actor).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(500);
+    expect(actor).toHaveBeenCalledTimes(1);
+    expect(actor).toHaveBeenCalledWith(message);
   });
 });
